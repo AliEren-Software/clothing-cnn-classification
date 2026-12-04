@@ -1,0 +1,36 @@
+{
+    "dataset": "Fashion-MNIST",
+    "seed": 42,
+    "split_method": "stratified",
+    "official_training_samples": 60000,
+    "training_samples": 50000,
+    "validation_samples": 10000,
+    "official_test_samples": 10000,
+    "train_indices_file": "train_indices.npy",
+    "validation_indices_file": "val_indices.npy",
+    "test_set": "official Fashion-MNIST test partition",
+    "train_class_counts": [
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000,
+        5000
+    ],
+    "validation_class_counts": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+    ]
+}

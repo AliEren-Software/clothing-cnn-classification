@@ -1,0 +1,13 @@
+{
+    "method": "SHA-256 exact pixel comparison",
+    "seed": 42,
+    "results": {
+        "train_duplicates": 0,
+        "validation_duplicates": 0,
+        "test_duplicates": 0,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0
+    },
+    "note": "This check detects exact pixel duplicates only. Near-duplicate images are not covered."
+}
