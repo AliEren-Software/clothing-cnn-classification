@@ -1,0 +1,61 @@
+{
+    "project": "Clothing CNN Classification",
+    "dataset": {
+        "name": "Fashion-MNIST",
+        "num_classes": 10,
+        "train_size": 50000,
+        "validation_size": 10000,
+        "test_size": 10000,
+        "random_seed": 42
+    },
+    "scratch_models": {
+        "input_shape": [28, 28, 1],
+        "filters": [32, 64],
+        "kernel_size": 3,
+        "padding": "same",
+        "activation": "relu",
+        "pool_size": 2,
+        "dense_units": 64,
+        "dropout": 0.3,
+        "output_activation": "softmax"
+    },
+    "pretrained_models": {
+        "input_shape": [96, 96, 3],
+        "weights": "imagenet",
+        "include_top": false,
+        "dropout": 0.3
+    },
+    "training": {
+        "optimizer": "adam",
+        "learning_rate": 0.001,
+        "batch_size": 64,
+        "epochs": 15,
+        "loss": "sparse_categorical_crossentropy",
+        "selection_metric": "val_macro_f1",
+        "early_stopping_patience": 3
+    },
+    "fine_tuning": {
+        "learning_rate": 0.00001,
+        "batch_size": 32,
+        "epochs": 10,
+        "freeze_batch_normalization": true
+    },
+    "augmentation": {
+        "translation": 0.1,
+        "horizontal_flip": false,
+        "vertical_flip": false
+    },
+    "ablation": {
+        "depth_filters": [32, 64, 128],
+        "dropout_values": [0.0, 0.3]
+    },
+    "benchmark": {
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "measurement_iterations": 100
+    },
+    "robustness": {
+        "gaussian_noise_std": [0.05, 0.10],
+        "translation_pixels": [1, 2]
+    }
+}
