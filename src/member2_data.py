@@ -12,7 +12,12 @@ DEFAULT_MANIFEST = ROOT / "splits/split_manifest.json"
 MEMBER1_MANIFEST_SHA = "468809d7f09239a6814480c3a6691ced0dc8bdfe14552b4e0917464cb9490c53"
 CLASS_NAMES = ("T-shirt/top", "Trouser", "Pullover", "Dress", "Coat", "Sandal", "Shirt",
                "Sneaker", "Bag", "Ankle boot")
-SHAPES = {"separable_cnn": (28, 28, 1), "efficientnet_b0": (96, 96, 3)}
+
+SHAPES = {
+    "standard_cnn": (28, 28, 1),
+    "separable_cnn": (28, 28, 1),
+    "efficientnet_b0": (96, 96, 3)
+}
 
 
 def read_split(manifest):
