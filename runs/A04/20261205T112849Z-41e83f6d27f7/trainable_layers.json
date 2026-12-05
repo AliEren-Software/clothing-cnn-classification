@@ -1,0 +1,14 @@
+{
+  "trainable": [
+    "image",
+    "separable_1",
+    "pool_1",
+    "separable_2",
+    "pool_2",
+    "global_pool",
+    "features",
+    "dropout",
+    "classes"
+  ],
+  "frozen": []
+}
