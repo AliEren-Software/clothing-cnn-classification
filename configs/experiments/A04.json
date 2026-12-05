@@ -1,0 +1,6 @@
+{
+  "id": "A04",
+  "model": "separable_cnn",
+  "method": "scratch",
+  "ablation": "dropout"
+}

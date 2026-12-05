@@ -1,0 +1,6 @@
+{
+  "id": "A03",
+  "model": "separable_cnn",
+  "method": "scratch",
+  "ablation": "depth"
+}

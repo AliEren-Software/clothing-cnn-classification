@@ -29,6 +29,7 @@
 | Member | Task | Commit / Pull Request | Experiment ID | Reviewer |
 |---|---|---|---|---|
 | | | | | |
+| 2 | E02/E05/E06 factories and training, controlled variants, run artifacts, benchmark, tests and Colab notebooks | feature/member2-models-benchmark | E02, E05, E06, A03, A04 | Pending |
 
 ## Shared Responsibilities
 

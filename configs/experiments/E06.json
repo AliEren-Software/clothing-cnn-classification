@@ -1,0 +1,5 @@
+{
+  "id": "E06",
+  "model": "efficientnet_b0",
+  "method": "fine_tuning"
+}
