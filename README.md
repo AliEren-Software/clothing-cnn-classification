@@ -61,12 +61,16 @@ Python, TensorFlow, Keras, NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn, Str
 
 ## Project Status
 
-Under development.
+The shared data pipeline and Member 2 implementation were merged into `main` through PRs #1 and #2. The split has been verified and the Member 2 development checks have passed. Official model training, final test evaluation and same-device benchmark results remain pending in the repository. See [project progress](docs/PROJECT_PROGRESS.md) and [team contributions](CONTRIBUTIONS.md).
 
-Member 2 training, controlled experiments and benchmarking are available on
-the feature branch. Start with the [Member 2 guide](docs/MEMBER2_GUIDE.md),
-[Colab setup](docs/COLAB_SETUP.md), [data contract](docs/DATA_CONTRACT.md)
-and [benchmark protocol](docs/BENCHMARK_PROTOCOL.md).
+## Running the project
+
+1. Follow the [local setup and test commands](docs/MEMBER2_GUIDE.md#run-locally). The full test suite downloads Fashion-MNIST on first use. The synthetic smoke command works offline after dependencies are installed.
+2. Open the [executed model and dropout lab](notebooks/01_member2_lab.ipynb) to inspect the development results.
+3. Follow [Colab setup](docs/COLAB_SETUP.md) and open the [training notebook](notebooks/02_member2_training.ipynb). Select E02 for the first official run. A03 adds a convolution block and A04 sets dropout to zero. E06 starts from the best E05 checkpoint.
+4. Exchange approved artifacts following the [team handoff](docs/TEAM_HANDOFF.md), then run the [benchmark notebook](notebooks/04_benchmark.ipynb) on one device.
+
+The [data contract](docs/DATA_CONTRACT.md) describes preprocessing and split validation. The [report inventory](reports/README.md) links to available figures and explains which outputs remain pending.
 
 ## References
 
