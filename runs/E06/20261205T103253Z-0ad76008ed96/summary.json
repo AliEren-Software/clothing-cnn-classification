@@ -1,0 +1,19 @@
+{
+  "experiment_id": "E06",
+  "run_id": "20261205T103253Z-0ad76008ed96",
+  "mode": "official",
+  "actual_epochs": 10,
+  "training_seconds": 1042.8405312660002,
+  "best_epoch": 9,
+  "best_val_macro_f1": 0.9161664843559265,
+  "best_val_loss": 0.23310056328773499,
+  "best_val_accuracy": 0.9165999889373779,
+  "total_params": 4062381,
+  "trainable_params": 1134394,
+  "feature_map_shape": [
+    3,
+    3,
+    1280
+  ],
+  "checkpoint": "checkpoints/E06/20261205T103253Z-0ad76008ed96.keras"
+}
