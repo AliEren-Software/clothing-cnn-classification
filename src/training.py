@@ -182,16 +182,22 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
                   parent_metadata=str(parent_metadata) if parent_metadata else None,
                   allow_cpu=allow_cpu, persist=str(drive) if drive else None)
     write_json(directory / "config.json", config)
-    meta = dict(experiment_id=experiment, run_id=identifier, member=1 if experiment == "E01" else 2, status="incomplete",
+    meta = dict(experiment_id=experiment, run_id=identifier, member=1 if experiment in ("E01", "E03", "E04") else 2, status="incomplete",
                 mode=mode, started_utc=datetime.now(timezone.utc).isoformat(),
                 checkpoint=relative_checkpoint.as_posix(), input_shape=config["input_shape"],
                 model=config["model"], class_names=CLASS_NAMES, precision=config["precision"], seed=config["seed"],
                 weight_source=config["weights"], batch_size=config["batch_size"],
                 optimizer=config["optimizer"], learning_rate=config["learning_rate"],
                 max_epochs=config["epochs"], augmentation=config["augmentation"],
-                preprocessing=("float32 [0,1] grayscale"
-                                if config["model"] in ("standard_cnn", "separable_cnn")
-                                else "float32 [0,255] grayscale RGB, internal rescaling"))
+                
+                preprocessing=(
+                    "float32 [-1,1] grayscale RGB, MobileNetV2 preprocessing"
+                    if config["model"] == "mobilenet_v2"
+                    else "float32 [0,1] grayscale"
+                    if config["model"] in ("standard_cnn", "separable_cnn")
+                    else "float32 [0,255] grayscale RGB, internal rescaling"
+                ))
+
 
     meta_path = directory / "metadata.json"
     write_json(meta_path, meta)
