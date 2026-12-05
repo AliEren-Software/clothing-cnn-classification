@@ -1,0 +1,5 @@
+{
+  "id": "E03",
+  "model": "mobilenet_v2",
+  "method": "frozen"
+}
