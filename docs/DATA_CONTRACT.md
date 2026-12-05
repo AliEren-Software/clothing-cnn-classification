@@ -10,9 +10,9 @@ Call `src.member2_data.get_datasets(model_name, batch_size=64, seed=42)`. The ad
 
 | Model | Sample shape | Pixel values |
 |---|---|---|
-| separable_cnn | 28 Ã— 28 Ã— 1 | float32 in [0, 1] |
-| efficientnet_b0 | 96 Ã— 96 Ã— 3 | float32 in [0, 255], identical grayscale channels |
+| separable_cnn | 28 × 28 × 1 | float32 in [0, 1] |
+| efficientnet_b0 | 96 × 96 × 3 | float32 in [0, 255], identical grayscale channels |
 
-Labels are sparse integers 0â€“9, one per image. For EfficientNet, resize each image or batch and replicate channels before the backbone's built-in rescaling. Training translation uses height and width factors of 0.1, bilinear interpolation and constant zero fill. Apply it once in the shared loader. Validation and test are deterministic. Cache only deterministic work when memory permits. Prefetch batched samples. Record the pipeline revision in the manifest whenever the implementation or its parameters change.
+Labels are sparse integers 0–9, one per image. For EfficientNet, resize each image or batch and replicate channels before the backbone's built-in rescaling. Training translation uses height and width factors of 0.1, bilinear interpolation and constant zero fill. Apply it once in the shared loader. Validation and test are deterministic. Cache only deterministic work when memory permits. Prefetch batched samples. The adapter records the reviewed pipeline revision with each official run. Review the manifest identity and update the adapter when a new split is published.
 
 Synthetic smoke inputs are generated locally and carry a development identifier. Final experiments require the approved manifest and the shared loader.
