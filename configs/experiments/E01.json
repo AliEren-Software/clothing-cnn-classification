@@ -1,0 +1,6 @@
+
+{
+  "id": "E01",
+  "model": "standard_cnn",
+  "method": "scratch"
+}

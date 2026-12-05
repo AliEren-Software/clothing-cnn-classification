@@ -4,6 +4,7 @@ import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from .standard_cnn import build_standard_cnn
 
 import matplotlib
 matplotlib.use("Agg")
@@ -16,8 +17,10 @@ from .member2_data import CLASS_NAMES, DEFAULT_MANIFEST, SHAPES, official_datase
 from .separable_cnn import build_separable_cnn
 from .utils import ROOT, configure_precision, digest, environment, parameter_counts, read_json, run_id, write_json
 
-EXPERIMENTS = ("E02", "E05", "E06", "A03", "A04")
+from .mobilenet_v2 import build_mobilenet_v2
+from .mobilenet_v2 import configure_fine_tuning as configure_mobilenet_fine_tuning
 
+EXPERIMENTS = ("E01", "E02", "E03", "E04", "E05", "E06", "A03", "A04")
 
 def load_config(experiment, **overrides):
     if experiment not in EXPERIMENTS:
@@ -27,7 +30,7 @@ def load_config(experiment, **overrides):
     config = dict(shared["training"], **spec, seed=shared["dataset"]["random_seed"],
                   precision="float32", augmentation=shared["augmentation"], zero_division=0,
                   num_classes=shared["dataset"]["num_classes"])
-    scratch = spec["model"] == "separable_cnn"
+    scratch = spec["model"] in ("standard_cnn", "separable_cnn")
     if scratch:
         architecture = shared["scratch_models"]
         config["filters"] = (shared["ablation"]["depth_filters"] if spec.get("ablation") == "depth"
@@ -111,19 +114,37 @@ def plot_history(history, path):
     plt.close(fig)
 
 
-def load_parent(metadata_path, mode, split):
+
+def load_parent(metadata_path, mode, split, experiment="E06"):
+    parent_experiment = {
+        "E04": "E03",
+        "E06": "E05"
+    }[experiment]
+
     if not metadata_path:
-        raise ValueError("E06 requires --parent-metadata for the selected best E05 checkpoint")
+        raise ValueError(
+            f"{experiment} requires --parent-metadata from {parent_experiment}"
+        )
+
     path = Path(metadata_path).resolve()
     record = read_json(path)
-    if (record["experiment_id"] != "E05" or record["status"] != "completed"
-            or record["mode"] != mode or record["split"]["sha256"] != split["sha256"]
-            or (mode == "official" and record["weight_source"] != "imagenet")):
-        raise ValueError("E05 provenance, split or run mode mismatch")
+
+    if (
+        record["experiment_id"] != parent_experiment
+        or record["status"] != "completed"
+        or record["mode"] != mode
+        or record["split"]["sha256"] != split["sha256"]
+        or (mode == "official" and record["weight_source"] != "imagenet")
+    ):
+        raise ValueError("Parent checkpoint provenance or split mismatch")
+
     checkpoint = path.parents[3] / record["checkpoint"]
+
     if digest(checkpoint) != record["checkpoint_sha256"]:
-        raise ValueError("E05 checkpoint checksum mismatch")
+        raise ValueError("Parent checkpoint checksum mismatch")
+
     return tf.keras.models.load_model(checkpoint, compile=False), record["run_id"]
+
 
 
 def copy_checkpoint(source, target):
@@ -161,15 +182,23 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
                   parent_metadata=str(parent_metadata) if parent_metadata else None,
                   allow_cpu=allow_cpu, persist=str(drive) if drive else None)
     write_json(directory / "config.json", config)
-    meta = dict(experiment_id=experiment, run_id=identifier, member=2, status="incomplete",
+    meta = dict(experiment_id=experiment, run_id=identifier, member=1 if experiment in ("E01", "E03", "E04") else 2, status="incomplete",
                 mode=mode, started_utc=datetime.now(timezone.utc).isoformat(),
                 checkpoint=relative_checkpoint.as_posix(), input_shape=config["input_shape"],
                 model=config["model"], class_names=CLASS_NAMES, precision=config["precision"], seed=config["seed"],
                 weight_source=config["weights"], batch_size=config["batch_size"],
                 optimizer=config["optimizer"], learning_rate=config["learning_rate"],
                 max_epochs=config["epochs"], augmentation=config["augmentation"],
-                preprocessing=("float32 [0,1] grayscale" if config["model"] == "separable_cnn"
-                               else "float32 [0,255] grayscale RGB, internal rescaling"))
+                
+                preprocessing=(
+                    "float32 [-1,1] grayscale RGB, MobileNetV2 preprocessing"
+                    if config["model"] == "mobilenet_v2"
+                    else "float32 [0,1] grayscale"
+                    if config["model"] in ("standard_cnn", "separable_cnn")
+                    else "float32 [0,255] grayscale RGB, internal rescaling"
+                ))
+
+
     meta_path = directory / "metadata.json"
     write_json(meta_path, meta)
 
@@ -203,16 +232,55 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
             (train, val, _), split = official_datasets(config["model"], config["batch_size"],
                                                        config["seed"], manifest)
         meta["split"] = split
+        
         if config["method"] == "fine_tuning":
-            model, parent_id = load_parent(parent_metadata, mode, split)
-            meta["parent_e05_run_id"] = parent_id
-            configure_fine_tuning(model)
+            model, parent_id = load_parent(
+                parent_metadata, mode, split, experiment
+            )
+            meta["parent_run_id"] = parent_id
+            if experiment == "E06":
+                meta["parent_e05_run_id"] = parent_id
+
+            if experiment == "E04":
+                configure_mobilenet_fine_tuning(model)
+            else:
+                configure_fine_tuning(model)
+
+        elif config["model"] == "mobilenet_v2":
+            model = build_mobilenet_v2(
+                config["input_shape"],
+                config["num_classes"],
+                config["dropout"],
+                config["weights"]
+            )
+
         elif config["model"] == "efficientnet_b0":
-            model = build_efficientnet_b0(config["input_shape"], config["num_classes"],
-                                          config["dropout"], config["weights"])
+            model = build_efficientnet_b0(
+                config["input_shape"],
+                config["num_classes"],
+                config["dropout"],
+                config["weights"]
+            )
+
+        elif config["model"] == "standard_cnn":
+            model = build_standard_cnn(
+                config["input_shape"],
+                config["num_classes"],
+                config["filters"],
+                config["dense_units"],
+                config["dropout"]
+            )
+
         else:
-            model = build_separable_cnn(config["input_shape"], config["num_classes"],
-                                        config["filters"], config["dense_units"], config["dropout"])
+            model = build_separable_cnn(
+                config["input_shape"],
+                config["num_classes"],
+                config["filters"],
+                config["dense_units"],
+                config["dropout"]
+            )
+
+
         meta.update(parameter_counts(model))
         meta["feature_map_shape"] = list(model.get_layer("global_pool").input.shape[1:])
         write_json(directory / "trainable_layers.json", layer_inventory(model))

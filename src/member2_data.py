@@ -12,7 +12,15 @@ DEFAULT_MANIFEST = ROOT / "splits/split_manifest.json"
 MEMBER1_MANIFEST_SHA = "468809d7f09239a6814480c3a6691ced0dc8bdfe14552b4e0917464cb9490c53"
 CLASS_NAMES = ("T-shirt/top", "Trouser", "Pullover", "Dress", "Coat", "Sandal", "Shirt",
                "Sneaker", "Bag", "Ankle boot")
-SHAPES = {"separable_cnn": (28, 28, 1), "efficientnet_b0": (96, 96, 3)}
+
+
+SHAPES = {
+    "standard_cnn": (28, 28, 1),
+    "separable_cnn": (28, 28, 1),
+    "mobilenet_v2": (96, 96, 3),
+    "efficientnet_b0": (96, 96, 3)
+}
+
 
 
 def read_split(manifest):
@@ -82,9 +90,17 @@ def checked_dataset(ds, model_name, batch_size, sample_count, ordered_labels=Non
             tf.debugging.assert_equal(y, ordered_labels[start:start + expected],
                                       message="Dataset labels differ from the approved order")
         tf.debugging.assert_all_finite(x, "Non-finite pixels")
-        tf.debugging.assert_greater_equal(tf.reduce_min(x), 0.)
-        maximum = 255. if image_shape[-1] == 3 else 1.
+        
+        if model_name == "mobilenet_v2":
+            minimum, maximum = -1.0, 1.0
+        elif model_name == "efficientnet_b0":
+            minimum, maximum = 0.0, 255.0
+        else:
+            minimum, maximum = 0.0, 1.0
+
+        tf.debugging.assert_greater_equal(tf.reduce_min(x), minimum)
         tf.debugging.assert_less_equal(tf.reduce_max(x), maximum)
+
         if image_shape[-1] == 3:
             tf.debugging.assert_equal(x[..., 0], x[..., 1])
             tf.debugging.assert_equal(x[..., 0], x[..., 2])
@@ -143,13 +159,26 @@ def get_datasets(model_name, batch_size=64, seed=42, manifest=DEFAULT_MANIFEST):
     return datasets
 
 
+
 def synthetic_datasets(model_name, batch_size, seed):
     def create(salt):
         n = 8
         height, width, channels = SHAPES[model_name]
         x = tf.random.stateless_uniform((n, height, width, 1), [seed, salt])
+
         if channels == 3:
-            x = tf.image.grayscale_to_rgb(x) * 255.
-        pairs = tf.data.Dataset.from_tensor_slices((x, tf.range(n) % 10)).batch(batch_size)
+            x = tf.image.grayscale_to_rgb(x)
+
+            if model_name == "mobilenet_v2":
+                x = x * 2.0 - 1.0
+            else:
+                x = x * 255.0
+
+        pairs = tf.data.Dataset.from_tensor_slices(
+            (x, tf.range(n) % 10)
+        ).batch(batch_size)
+
         return checked_dataset(pairs, model_name, batch_size, n)
+
     return create(1), create(2)
+
