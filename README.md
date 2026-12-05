@@ -63,6 +63,11 @@ Python, TensorFlow, Keras, NumPy, Pandas, Scikit-learn, Matplotlib, Seaborn, Str
 
 Under development.
 
+Member 2 training, controlled experiments and benchmarking are available on
+the feature branch. Start with the [Member 2 guide](docs/MEMBER2_GUIDE.md),
+[Colab setup](docs/COLAB_SETUP.md), [data contract](docs/DATA_CONTRACT.md)
+and [benchmark protocol](docs/BENCHMARK_PROTOCOL.md).
+
 ## References
 
 - Fashion-MNIST: https://github.com/zalandoresearch/fashion-mnist
