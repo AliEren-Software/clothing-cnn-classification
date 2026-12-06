@@ -6,6 +6,8 @@ This project investigates clothing image classification using compact convolutio
 
 The project compares standard and depthwise-separable convolutions, examines network depth and dropout, and evaluates ImageNet-pretrained architectures with frozen backbones and fine-tuning. Models use a shared Fashion-MNIST data split to support reproducible comparisons.
 
+Member 3 can start with the delivered checkpoints and run a first validation batch using the [handoff walkthrough](#member-3-handoff).
+
 ## Dataset
 
 Fashion-MNIST is used as the main dataset.
@@ -106,17 +108,80 @@ Class-wise classification reports and confusion matrices were generated for E01,
 
 ### Member 2 — Selected Validation Results
 
-Member 2 completed the official shared-split training runs for E02, E05, E06, and two ablation experiments. The following values are **validation Macro-F1**, not held-out test metrics; they should not be compared directly with the Member 1 test table above.
+Member 2 trained five configurations on the shared split with seed 42 and selected each checkpoint by validation Macro-F1. Both metrics below come from the selected epoch. The common held-out test comparison is a separate deliverable.
 
-| Experiment | Description | Best Validation Macro-F1 |
-|---|---|---:|
-| E02 | Separable CNN | 0.7231 |
-| E05 | EfficientNetB0 Frozen | 0.8922 |
-| E06 | EfficientNetB0 Fine-tuning | 0.9162 |
-| A03 | Depth Ablation | 0.8237 |
-| A04 | Dropout Ablation | 0.7439 |
+| ID | What changed | Selected epoch / epochs run | Validation accuracy | Validation Macro-F1 |
+|---|---|---:|---:|---:|
+| E02 | Separable CNN trained from scratch, 32/64 filters, dropout 0.3 | 14 / 15 | 73.61% | 0.7231 |
+| E05 | ImageNet EfficientNetB0 backbone frozen, classifier head trained | 8 / 11 | 89.19% | 0.8922 |
+| E06 | Fine-tuned the selected E05 checkpoint with BatchNormalization frozen | 9 / 10 | 91.66% | 0.9162 |
+| A03 | Added a third block with 128 filters to E02 | 15 / 15 | 83.15% | 0.8237 |
+| A04 | Set E02 dropout to 0.0 | 11 / 14 | 75.68% | 0.7439 |
 
-See the [results inventory](reports/README.md) for available training artifacts and figures.
+E02, E05, A03 and A04 used Adam with a learning rate of 0.001 and batch size 64. E06 used 0.00001 and batch size 32. Fine-tuning improved EfficientNetB0 validation Macro-F1 by 0.0240 in these runs. The [results inventory](reports/README.md) links each row to its metadata, parameter count, training duration and learning curves.
+
+## Member 3 handoff
+
+### Inside the delivery archive
+
+Extract `member 1 and 2 models.zip`. Inside the resulting `member 1 and 2 models/` folder, extract each of these four ZIP files into its containing directory. The repository supplies the code and shared split indices.
+
+| Inner ZIP (relative to the delivery folder) | Contents and use |
+|---|---|
+| `member 1 models/E01_Standard_CNN_Final.zip` | Standard CNN checkpoint, training records and held-out test report. Use E01 as the baseline for the E01/E02 comparison. |
+| `member 1 models/E03_MobileNetV2_Frozen_Final.zip` | Frozen MobileNetV2 checkpoint, training records and held-out test report. E03 is the starting checkpoint for E04. |
+| `member 1 models/E04_MobileNetV2_FineTuning_Final.zip` | Fine-tuned MobileNetV2 checkpoint, training records and held-out test report. Compare E04 with E03 to measure the effect of fine-tuning. |
+| `member 2 models/member2_models.zip` | Contains `member2/` with five checkpoints and their training and validation records. Use E02/E05/E06 in the main comparison and A03/A04 in the depth and dropout study. |
+
+Each experiment has a model under `checkpoints/<experiment>/<run-id>.keras` and its records under `runs/<experiment>/<run-id>/`. For Member 2 these paths start inside `member2/`. Keep the two directories together so each metadata record points to the correct model.
+
+| File in the delivery | What to use it for |
+|---|---|
+| `<run-id>.keras` | Load the trained model for predictions, held-out evaluation or timing. |
+| `metadata.json` | Identify the run, data split and class order. Use the checkpoint path and SHA-256 to verify the model copy. |
+| `summary.json` | Look up the selected epoch, validation scores, parameter counts and training duration for the comparison table. |
+| `config.json` | Check the training settings, including learning rate, batch size and epoch budget. |
+| `history.csv`, `history.json` | Read per-epoch training and validation metrics in a spreadsheet or analysis script. |
+| `training_curves.png` | Inspect learning curves or include the figure in the report. |
+| `model_summary.txt`, `trainable_layers.json` | Inspect the architecture and identify which layers were trainable during that run. |
+| `tensorboard/train/`, `tensorboard/validation/` | Open the event logs in TensorBoard to compare training and validation over time. |
+| `test_metrics.json` (Member 1) | Read the official test sample count, accuracy and macro-F1 for E01/E03/E04. |
+| `test_classification_report.txt` (Member 1) | Read precision, recall, F1 and support for each clothing class. |
+| `test_confusion_matrix.png` (Member 1) | Inspect which pairs of clothing classes the model confused on the test set. |
+
+**E03/E04 metadata correction.** The archived records still identify Member 2 and describe inputs in [0, 255]. Credit both MobileNetV2 runs to Member 1. For inference, pass raw Fashion-MNIST batches to `preprocess_images(images, "mobilenet_v2")`, which produces 96 × 96 RGB inputs in [-1, 1]. See the [shared preprocessing implementation](src/preprocessing.py).
+
+### First validation batch and remaining work
+
+1. **Locate E02.** After extraction, open `member 2 models/member2/` and confirm it contains both `checkpoints/E02/` and `runs/E02/`. The [handoff table](docs/TEAM_HANDOFF.md) lists the selected E02, E05 and E06 run IDs.
+2. **Try E02 on one validation batch.** From the repository root in the configured environment, run the example below. In Colab, mount Drive and set `root` to the actual location of the delivered `member2` folder. The example verifies the checkpoint against its saved SHA-256, loads the selected model and prints the predicted and true clothing class for one image.
+
+```python
+import hashlib
+import json
+from pathlib import Path
+
+from tensorflow import keras
+from src.member2_data import get_datasets
+
+root = Path("/content/drive/MyDrive/member 1 and 2 models/member 2 models/member2")
+record = root / "runs/E02/20261205T100426Z-51b9e698061b/metadata.json"
+meta = json.loads(record.read_text(encoding="utf-8"))
+checkpoint = root / meta["checkpoint"]
+assert hashlib.sha256(checkpoint.read_bytes()).hexdigest() == meta["checkpoint_sha256"]
+
+model = keras.models.load_model(checkpoint, compile=False)
+_, validation, _ = get_datasets(meta["model"], batch_size=64, seed=42)
+images, labels = next(iter(validation))
+scores = model(images, training=False).numpy()
+assert scores.shape == (len(labels), len(meta["class_names"]))
+print("Predicted", meta["class_names"][scores[0].argmax()])
+print("Actual", meta["class_names"][int(labels[0])])
+```
+
+3. **Prepare E07 and E08.** Train the frozen ResNet50 baseline on the shared training split, select its best checkpoint by validation Macro-F1, then fine-tune that checkpoint for E08. Use the ResNet50 preprocessing in [src/preprocessing.py](src/preprocessing.py). Save the selected weights, run IDs, metadata and E08 parent checkpoint reference for Member 2. The ResNet50, common evaluation, robustness and demo files on this revision are placeholders for Member 3's implementation.
+4. **Build the common test table.** With checkpoint selection complete, evaluate E01–E08 on the official 10,000 test images in source order. Apply each model's own preprocessing without training augmentation. Save the experiment ID, run ID, test accuracy, macro-F1, class-wise precision/recall/F1 and confusion matrix. Use Member 1's delivered reports to cross-check E01/E03/E04. Use A03/A04 for the separate depth and dropout comparison against E02.
+5. **Finish robustness, benchmark and demo.** Evaluate the selected checkpoints under the shared noise and translation settings and compare with their clean test scores. Give Member 2 the approved E07/E08 metadata and checkpoints so all eight models can be timed on one device under the [benchmark protocol](docs/BENCHMARK_PROTOCOL.md). Use the selected model's preprocessing and recorded class order in the demo. Place the common tables and figures under `reports/` for the final report.
 
 ## Robustness Analysis
 
