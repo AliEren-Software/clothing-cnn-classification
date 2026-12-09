@@ -7,9 +7,6 @@ from pathlib import Path
 from tensorflow.keras.applications.mobilenet_v2 import (
     preprocess_input as mobilenet_preprocess
 )
-from tensorflow.keras.applications.resnet50 import (
-    preprocess_input as resnet_preprocess
-)
 
 
 def preprocess_images(images, model_name):
@@ -33,10 +30,9 @@ def preprocess_images(images, model_name):
 
         if model_name == "mobilenet_v2":
             x = mobilenet_preprocess(x)
-        elif model_name == "resnet50":
-            x = resnet_preprocess(x)
-        # EfficientNetB0 expects raw [0,255] float32 input;
-        # preprocessing is included inside the Keras model.
+        # EfficientNetB0 and ResNet50 expect raw [0,255] float32 input;
+        # their preprocessing is included inside the Keras model
+        # (see src/resnet50.py for the ResNet50 caffe mean subtraction).
 
         return x.numpy()
 

@@ -19,8 +19,10 @@ from .utils import ROOT, configure_precision, digest, environment, parameter_cou
 
 from .mobilenet_v2 import build_mobilenet_v2
 from .mobilenet_v2 import configure_fine_tuning as configure_mobilenet_fine_tuning
+from .resnet50 import build_resnet50
+from .resnet50 import configure_fine_tuning as configure_resnet_fine_tuning
 
-EXPERIMENTS = ("E01", "E02", "E03", "E04", "E05", "E06", "A03", "A04")
+EXPERIMENTS = ("E01", "E02", "E03", "E04", "E05", "E06", "E07", "E08", "A03", "A04")
 
 def load_config(experiment, **overrides):
     if experiment not in EXPERIMENTS:
@@ -44,7 +46,7 @@ def load_config(experiment, **overrides):
     else:
         architecture = shared["pretrained_models"]
         if architecture["weights"] != "imagenet" or architecture["include_top"]:
-            raise ValueError("Official EfficientNet requires ImageNet weights and include_top=False")
+            raise ValueError("Official pretrained models require ImageNet weights and include_top=False")
     config.update(input_shape=architecture["input_shape"], dropout=architecture["dropout"],
                   weights=None if scratch else architecture["weights"])
     if spec.get("ablation") == "dropout":
@@ -52,7 +54,7 @@ def load_config(experiment, **overrides):
     if spec["method"] == "fine_tuning":
         config.update(shared["fine_tuning"])
         if config["freeze_batch_normalization"] is not True:
-            raise ValueError("E06 requires frozen BatchNormalization")
+            raise ValueError("Fine-tuning requires frozen BatchNormalization")
     if (tuple(config["input_shape"]) != SHAPES[config["model"]]
             or config["num_classes"] != len(CLASS_NAMES) or config["seed"] != 42):
         raise ValueError("Shared training settings conflict with the Fashion-MNIST data contract")
@@ -118,7 +120,8 @@ def plot_history(history, path):
 def load_parent(metadata_path, mode, split, experiment="E06"):
     parent_experiment = {
         "E04": "E03",
-        "E06": "E05"
+        "E06": "E05",
+        "E08": "E07"
     }[experiment]
 
     if not metadata_path:
@@ -182,7 +185,8 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
                   parent_metadata=str(parent_metadata) if parent_metadata else None,
                   allow_cpu=allow_cpu, persist=str(drive) if drive else None)
     write_json(directory / "config.json", config)
-    meta = dict(experiment_id=experiment, run_id=identifier, member=1 if experiment in ("E01", "E03", "E04") else 2, status="incomplete",
+    meta = dict(experiment_id=experiment, run_id=identifier, member=(1 if experiment in ("E01", "E03", "E04")
+                        else 3 if experiment in ("E07", "E08") else 2), status="incomplete",
                 mode=mode, started_utc=datetime.now(timezone.utc).isoformat(),
                 checkpoint=relative_checkpoint.as_posix(), input_shape=config["input_shape"],
                 model=config["model"], class_names=CLASS_NAMES, precision=config["precision"], seed=config["seed"],
@@ -195,6 +199,8 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
                     if config["model"] == "mobilenet_v2"
                     else "float32 [0,1] grayscale"
                     if config["model"] in ("standard_cnn", "separable_cnn")
+                    else "float32 [0,255] grayscale RGB, internal ResNet50 caffe mean subtraction"
+                    if config["model"] == "resnet50"
                     else "float32 [0,255] grayscale RGB, internal rescaling"
                 ))
 
@@ -243,11 +249,21 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
 
             if experiment == "E04":
                 configure_mobilenet_fine_tuning(model)
+            elif experiment == "E08":
+                configure_resnet_fine_tuning(model)
             else:
                 configure_fine_tuning(model)
 
         elif config["model"] == "mobilenet_v2":
             model = build_mobilenet_v2(
+                config["input_shape"],
+                config["num_classes"],
+                config["dropout"],
+                config["weights"]
+            )
+
+        elif config["model"] == "resnet50":
+            model = build_resnet50(
                 config["input_shape"],
                 config["num_classes"],
                 config["dropout"],

@@ -18,7 +18,8 @@ SHAPES = {
     "standard_cnn": (28, 28, 1),
     "separable_cnn": (28, 28, 1),
     "mobilenet_v2": (96, 96, 3),
-    "efficientnet_b0": (96, 96, 3)
+    "efficientnet_b0": (96, 96, 3),
+    "resnet50": (96, 96, 3)
 }
 
 
@@ -93,7 +94,7 @@ def checked_dataset(ds, model_name, batch_size, sample_count, ordered_labels=Non
         
         if model_name == "mobilenet_v2":
             minimum, maximum = -1.0, 1.0
-        elif model_name == "efficientnet_b0":
+        elif model_name in ("efficientnet_b0", "resnet50"):
             minimum, maximum = 0.0, 255.0
         else:
             minimum, maximum = 0.0, 1.0
@@ -144,10 +145,10 @@ def official_datasets(model_name, batch_size, seed, manifest):
     checked = (checked_dataset(train, model_name, batch_size, 50000),
                checked_dataset(val, model_name, batch_size, 10000, y[indices["validation"]]),
                checked_dataset(test, model_name, batch_size, 10000, test_y))
-    if model_name == "efficientnet_b0":
+    if model_name in ("efficientnet_b0", "resnet50"):
         # The first official validation batch contains visible garments.
         tf.debugging.assert_greater(tf.reduce_max(next(iter(checked[1]))[0]), 1.,
-                                    message="EfficientNet pixels appear externally normalized")
+                                    message=f"{model_name} pixels appear externally normalized")
     split_hash = MEMBER1_MANIFEST_SHA if "train_indices_file" in record else digest(manifest)
     return checked, {"manifest": str(manifest), "sha256": split_hash,
                      "pipeline_version": record["pipeline_version"],

@@ -1,0 +1,5 @@
+{
+  "id": "E08",
+  "model": "resnet50",
+  "method": "fine_tuning"
+}
