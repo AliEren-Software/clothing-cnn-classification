@@ -44,7 +44,7 @@ def test_data_pipeline():
             assert processed.min() >= -1
             assert processed.max() <= 1
 
-        elif model_name == "efficientnet_b0":
+        elif model_name in ("efficientnet_b0", "resnet50"):
             assert processed.min() >= 0
             assert processed.max() <= 255
 
