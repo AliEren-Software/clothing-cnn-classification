@@ -1,4 +1,4 @@
-"""Robustness of approved checkpoints to Gaussian noise and small translations (Member 3).
+"""Robustness of approved checkpoints to Gaussian noise and small translations (Eda Özbey).
 
 Corruptions are applied to the raw 28 x 28 Fashion-MNIST images, before each
 model's own preprocessing, so every model sees exactly the same corrupted
@@ -26,7 +26,7 @@ import tensorflow as tf
 
 from .evaluate import (DEFAULT_BATCH, SPLITS, compute_metrics, load_checkpoint, load_split, predict,
                        resolve_registry)
-from .member2_data import CLASS_NAMES, DEFAULT_MANIFEST
+from .shared_data import CLASS_NAMES, DEFAULT_MANIFEST
 from .utils import ROOT, environment, read_json, write_json
 
 SEED = 42

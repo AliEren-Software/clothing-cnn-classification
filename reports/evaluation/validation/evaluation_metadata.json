@@ -1,0 +1,33 @@
+{
+  "split": "validation",
+  "samples": 10000,
+  "registry": "all models/registry.json",
+  "entries": {
+    "E01": "runs/E01/20261205T102821Z-2f22ff19baad/metadata.json",
+    "E02": "runs/E02/20261205T100426Z-51b9e698061b/metadata.json",
+    "E03": "runs/E03/20261205T113601Z-335d20ec66d2/metadata.json",
+    "E04": "runs/E04/20261205T115055Z-a2a5920c2619/metadata.json",
+    "E05": "runs/E05/20261205T101326Z-9eeb7337bb50/metadata.json",
+    "E06": "runs/E06/20261205T103253Z-0ad76008ed96/metadata.json",
+    "E07": "runs/E07/20261209T182210Z-67a91b56526f/metadata.json",
+    "E08": "runs/E08/20261209T184248Z-87e5a81b335a/metadata.json",
+    "A03": "runs/A03/20261205T112222Z-fe0d4417921e/metadata.json",
+    "A04": "runs/A04/20261205T112849Z-41e83f6d27f7/metadata.json"
+  },
+  "batch_size": 256,
+  "preprocessing": "preprocess_images(raw, model_name), no augmentation, training=False",
+  "zero_division": 0,
+  "environment": {
+    "git_commit": "bd9b4007f87cf5085efcb3d3a99b85b1d4c2d143",
+    "git_dirty": true,
+    "python": "3.13.18",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "gpu": [
+      "Tesla T4"
+    ],
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  }
+}

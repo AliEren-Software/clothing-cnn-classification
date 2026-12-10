@@ -1,0 +1,59 @@
+{
+  "split": "validation",
+  "samples": 10000,
+  "limit": null,
+  "policy": {
+    "gaussian_noise_std": [
+      0.05,
+      0.1
+    ],
+    "translation_pixels": [
+      1,
+      2
+    ]
+  },
+  "seed": 42,
+  "registry": "all models/registry.json",
+  "entries": {
+    "E01": "runs/E01/20261205T102821Z-2f22ff19baad/metadata.json",
+    "E02": "runs/E02/20261205T100426Z-51b9e698061b/metadata.json",
+    "E03": "runs/E03/20261205T113601Z-335d20ec66d2/metadata.json",
+    "E04": "runs/E04/20261205T115055Z-a2a5920c2619/metadata.json",
+    "E05": "runs/E05/20261205T101326Z-9eeb7337bb50/metadata.json",
+    "E06": "runs/E06/20261205T103253Z-0ad76008ed96/metadata.json",
+    "E07": "runs/E07/20261209T182210Z-67a91b56526f/metadata.json",
+    "E08": "runs/E08/20261209T184248Z-87e5a81b335a/metadata.json",
+    "A03": "runs/A03/20261205T112222Z-fe0d4417921e/metadata.json",
+    "A04": "runs/A04/20261205T112849Z-41e83f6d27f7/metadata.json"
+  },
+  "conditions": [
+    "clean",
+    "noise_0.05",
+    "noise_0.10",
+    "shift_1px_right",
+    "shift_1px_left",
+    "shift_1px_down",
+    "shift_1px_up",
+    "shift_2px_right",
+    "shift_2px_left",
+    "shift_2px_down",
+    "shift_2px_up"
+  ],
+  "batch_size": 256,
+  "noise": "x/255 + N(0, sigma), clipped to [0,1], rescaled to [0,255]; same noise for all models",
+  "translation": "whole-pixel shift of the raw 28x28 image, black (0) fill",
+  "preprocessing": "corruption on raw 28x28, then preprocess_images(x, model_name), training=False",
+  "environment": {
+    "git_commit": "bd9b4007f87cf5085efcb3d3a99b85b1d4c2d143",
+    "git_dirty": true,
+    "python": "3.13.18",
+    "tensorflow": "2.21.0",
+    "keras": "3.15.1",
+    "gpu": [
+      "Tesla T4"
+    ],
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_count": 2,
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39"
+  }
+}

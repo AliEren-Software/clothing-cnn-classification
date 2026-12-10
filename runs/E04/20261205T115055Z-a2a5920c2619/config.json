@@ -1,0 +1,37 @@
+{
+  "optimizer": "adam",
+  "learning_rate": 1e-05,
+  "batch_size": 32,
+  "epochs": 10,
+  "loss": "sparse_categorical_crossentropy",
+  "selection_metric": "val_macro_f1",
+  "early_stopping_patience": 3,
+  "id": "E04",
+  "model": "mobilenet_v2",
+  "method": "fine_tuning",
+  "seed": 42,
+  "precision": "float32",
+  "augmentation": {
+    "translation": 0.1,
+    "interpolation": "bilinear",
+    "fill_mode": "constant",
+    "fill_value": 0.0,
+    "horizontal_flip": false,
+    "vertical_flip": false
+  },
+  "zero_division": 0,
+  "num_classes": 10,
+  "input_shape": [
+    96,
+    96,
+    3
+  ],
+  "dropout": 0.3,
+  "weights": "imagenet",
+  "freeze_batch_normalization": true,
+  "mode": "official",
+  "manifest": "splits/split_manifest.json",
+  "parent_metadata": "runs/E03/20261205T113601Z-335d20ec66d2/metadata.json",
+  "allow_cpu": false,
+  "persist": null
+}

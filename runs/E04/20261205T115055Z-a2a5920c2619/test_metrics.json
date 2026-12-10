@@ -1,0 +1,9 @@
+{
+  "experiment": "E04",
+  "model": "mobilenet_v2",
+  "method": "fine_tuning",
+  "parent_run_id": "20261205T113601Z-335d20ec66d2",
+  "test_samples": 10000,
+  "test_accuracy": 0.9033,
+  "test_macro_f1": 0.9029842572725368
+}

@@ -4,7 +4,7 @@ import tensorflow as tf
 from sklearn.metrics import f1_score
 
 from src.callbacks import BestValidation, MacroF1
-from src.member2_data import checked_dataset, read_split, validate_distribution
+from src.shared_data import checked_dataset, read_split, validate_distribution
 from src.separable_cnn import build_separable_cnn
 from src.training import load_config, load_parent, run_experiment
 from src.utils import digest, read_json, write_json
@@ -127,16 +127,16 @@ def test_invalid_batch_rejected(fault):
 
 
 def test_loader_handoff_uses_approved_indices_and_preserves_validation_order(tmp_path, monkeypatch):
-    from src import member2_data
+    from src import shared_data
 
     indices = {"train": np.arange(50000), "validation": np.arange(50000, 60000)}
     record = {"pipeline_version": "fixture", "train": {"sha256": "t"}, "validation": {"sha256": "v"}}
     manifest = tmp_path / "fixture.json"
     write_json(manifest, record)
-    monkeypatch.setattr(member2_data, "read_split", lambda path: (record, indices))
+    monkeypatch.setattr(shared_data, "read_split", lambda path: (record, indices))
     y = np.arange(60000, dtype=np.int32) % 10
     test_y = y[:10000]
-    monkeypatch.setattr(member2_data.data_loader, "load_fashion_mnist",
+    monkeypatch.setattr(shared_data.data_loader, "load_fashion_mnist",
                         lambda: ((None, y), (None, test_y)))
 
     def loader(*, model_name, batch_size, seed, train_indices, validation_indices):
@@ -151,8 +151,8 @@ def test_loader_handoff_uses_approved_indices_and_preserves_validation_order(tmp
         # A misordered test split must fail only when a test consumer iterates it.
         return batches(y[train_indices]), batches(y[validation_indices]), batches(test_y[::-1].copy())
 
-    monkeypatch.setattr(member2_data.data_loader, "get_datasets", loader, raising=False)
-    train, val, test = member2_data.get_datasets("separable_cnn", 64, 42, manifest)
+    monkeypatch.setattr(shared_data.data_loader, "get_datasets", loader, raising=False)
+    train, val, test = shared_data.get_datasets("separable_cnn", 64, 42, manifest)
     assert next(iter(train))[0].shape == (64, 28, 28, 1)
     np.testing.assert_array_equal(next(iter(val))[1].numpy(), y[50000:50064])
     with pytest.raises(tf.errors.InvalidArgumentError, match="approved order"):

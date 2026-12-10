@@ -129,7 +129,7 @@ def prepare(models_dir=MODELS_DIR, log=print):
             if digest.hexdigest() != meta.get("checkpoint_sha256"):
                 log(f"{experiment}: checksum mismatch, skipped")
                 continue
-            registry[experiment] = str(path.relative_to(models_dir))
+            registry[experiment] = path.relative_to(models_dir).as_posix()
         if not any(registry.values()):
             raise ValueError(f"No valid models found in {repository}")
         registry_path = models_dir / "registry.json"
@@ -170,7 +170,7 @@ def prepare(models_dir=MODELS_DIR, log=print):
         meta_path = output / "runs" / experiment / meta["run_id"] / "metadata.json"
         meta_path.parent.mkdir(parents=True, exist_ok=True)
         meta_path.write_bytes(archive.read(meta_name))
-        registry[experiment] = str(meta_path.relative_to(models_dir))
+        registry[experiment] = meta_path.relative_to(models_dir).as_posix()
         log(f"{experiment}: ok ({target.stat().st_size / 1e6:.1f} MB)")
 
     registry_path = models_dir / "registry.json"

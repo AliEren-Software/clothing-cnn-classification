@@ -1,4 +1,4 @@
-"""Member 2 configuration, shared compilation and offline/official run lifecycle."""
+"""Experiment configuration, shared compilation and offline/official run lifecycle."""
 import math
 import shutil
 import time
@@ -13,7 +13,7 @@ import tensorflow as tf
 
 from .callbacks import BestValidation, MacroF1
 from .efficientnet_b0 import build_efficientnet_b0, configure_fine_tuning
-from .member2_data import CLASS_NAMES, DEFAULT_MANIFEST, SHAPES, official_datasets, synthetic_datasets
+from .shared_data import CLASS_NAMES, DEFAULT_MANIFEST, SHAPES, official_datasets, synthetic_datasets
 from .separable_cnn import build_separable_cnn
 from .utils import ROOT, configure_precision, digest, environment, parameter_counts, read_json, run_id, write_json
 
@@ -185,8 +185,8 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
                   parent_metadata=str(parent_metadata) if parent_metadata else None,
                   allow_cpu=allow_cpu, persist=str(drive) if drive else None)
     write_json(directory / "config.json", config)
-    meta = dict(experiment_id=experiment, run_id=identifier, member=(1 if experiment in ("E01", "E03", "E04")
-                        else 3 if experiment in ("E07", "E08") else 2), status="incomplete",
+    meta = dict(experiment_id=experiment, run_id=identifier, author=("Ömer Burak Çakar" if experiment in ("E01", "E03", "E04")
+                       else "Eda Özbey" if experiment in ("E07", "E08") else "Ali Eren Uysal"), status="incomplete",
                 mode=mode, started_utc=datetime.now(timezone.utc).isoformat(),
                 checkpoint=relative_checkpoint.as_posix(), input_shape=config["input_shape"],
                 model=config["model"], class_names=CLASS_NAMES, precision=config["precision"], seed=config["seed"],
@@ -232,7 +232,7 @@ def run_experiment(experiment, *, output=ROOT, manifest=DEFAULT_MANIFEST, develo
             meta["augmentation"] = None
         else:
             if not Path(manifest).is_file():
-                raise FileNotFoundError(f"Official training requires Member 1's approved manifest: {manifest}")
+                raise FileNotFoundError(f"Official training requires the approved manifest: {manifest}")
             if not meta["environment"]["gpu"] and not allow_cpu:
                 raise RuntimeError("Official CPU training requires --allow-cpu")
             (train, val, _), split = official_datasets(config["model"], config["batch_size"],

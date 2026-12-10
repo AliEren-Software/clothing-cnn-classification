@@ -30,8 +30,8 @@
   "weights": "imagenet",
   "freeze_batch_normalization": true,
   "mode": "official",
-  "manifest": "/content/clothing-cnn-classification/splits/split_manifest.json",
-  "parent_metadata": "/content/clothing-cnn-output/runs/E05/20261205T101326Z-9eeb7337bb50/metadata.json",
+  "manifest": "splits/split_manifest.json",
+  "parent_metadata": "runs/E05/20261205T101326Z-9eeb7337bb50/metadata.json",
   "allow_cpu": false,
-  "persist": "/content/drive/MyDrive/ClothingCNN/member2"
+  "persist": "/content/drive/MyDrive/ClothingCNN/Ali_Eren_Uysal"
 }

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from src import evaluate
-from src.member2_data import CLASS_NAMES
+from src.shared_data import CLASS_NAMES
 from src.separable_cnn import build_separable_cnn
 from src.utils import digest, write_json
 

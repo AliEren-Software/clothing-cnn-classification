@@ -18,12 +18,12 @@ def add_run(archive, prefix, experiment, run_id, payload=b"weights", sha=None):
 def test_extracts_models_from_outer_and_nested_zips(tmp_path):
     inner = io.BytesIO()
     with zipfile.ZipFile(inner, "w") as z:
-        add_run(z, "member2/", "E06", "20260101T000000Z-b")
+        add_run(z, "Ali_Eren_Uysal/", "E06", "20260101T000000Z-b")
     with zipfile.ZipFile(tmp_path / "ClothingCNN.zip", "w") as z:
-        add_run(z, "ClothingCNN/member3/", "E08", "20260101T000000Z-a")
-        add_run(z, "ClothingCNN/member3/", "E08", "20260102T000000Z-c", b"newer")  # latest run wins
+        add_run(z, "ClothingCNN/Eda_Ozbey/", "E08", "20260101T000000Z-a")
+        add_run(z, "ClothingCNN/Eda_Ozbey/", "E08", "20260102T000000Z-c", b"newer")  # latest run wins
         add_run(z, "ClothingCNN/x/", "E01", "20260101T000000Z-d", sha="0" * 64)  # bad checksum
-        z.writestr("ClothingCNN/member2_models.zip", inner.getvalue())
+        z.writestr("ClothingCNN/Ali_Eren_Uysal_models.zip", inner.getvalue())
 
     registry = json.loads(pm.prepare(tmp_path, log=lambda *_: None).read_text())
     assert registry["E08"] == "extracted/runs/E08/20260102T000000Z-c/metadata.json"

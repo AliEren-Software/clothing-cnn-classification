@@ -1,0 +1,7 @@
+{
+  "experiment": "E01",
+  "checkpoint": "checkpoints/E01/20261205T102821Z-2f22ff19baad.keras",
+  "test_samples": 10000,
+  "test_accuracy": 0.8102,
+  "test_macro_f1": 0.8035553004090401
+}

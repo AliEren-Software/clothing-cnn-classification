@@ -1,4 +1,4 @@
-"""ResNet50 transfer learning (E07 frozen, E08 fine-tuned) for Member 3.
+"""ResNet50 transfer learning (E07 frozen, E08 fine-tuned) for Eda Özbey.
 
 Inputs follow the EfficientNetB0 contract: 96 x 96 x 3 float32 pixels in [0, 255]
 with three identical grayscale channels. The ResNet50 "caffe" preprocessing
