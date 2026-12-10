@@ -21,7 +21,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
-from src.demo_input import demo_candidates, ranked_scores, to_fashion_mnist
+from src.demo_input import demo_candidates, ranked_scores, prepare_upload
 from src.evaluate import load_checkpoint, load_split, resolve_registry
 from src.member2_data import CLASS_NAMES
 from src.preprocessing import preprocess_images
@@ -73,13 +73,13 @@ except Exception as exc:  # noqa: BLE001
 source = st.radio("Input", ("Upload an image", "Random Fashion-MNIST test image"), horizontal=True)
 invert = st.sidebar.selectbox("Invert colours", ("auto", "yes", "no"), index=0,
                               help="Fashion-MNIST shows light garments on a black background.")
-image28, truth, inverted = None, None, False
+image28, truth, inverted, steps = None, None, False, None
 if source == "Upload an image":
     upload = st.file_uploader("Clothing photo (PNG or JPG)", type=["png", "jpg", "jpeg", "webp", "bmp"])
     if upload is not None:
         try:
-            image28, inverted = to_fashion_mnist(Image.open(upload),
-                                                 {"auto": "auto", "yes": True, "no": False}[invert])
+            steps = prepare_upload(Image.open(upload), {"auto": "auto", "yes": True, "no": False}[invert])
+            image28, inverted = steps["model_input"], steps["inverted"]
         except (UnidentifiedImageError, OSError, ValueError) as exc:
             st.error(f"This file could not be read as an image: {exc}")
 else:
@@ -87,6 +87,15 @@ else:
         st.session_state.test_index = int(np.random.default_rng().integers(10000))
     images, ys = test_images()
     image28, truth = images[st.session_state.test_index], int(ys[st.session_state.test_index])
+
+if steps is not None:
+    st.markdown("**Preprocessing of the uploaded photo**")
+    c1, c2, c3 = st.columns(3)
+    c1.image(steps["grayscale"], caption="1. Grayscale", width=168)
+    c2.image(steps["cleaned"], caption="2. Inverted, background set to black" if inverted
+             else "2. Background set to black", width=168)
+    c3.image(Image.fromarray(steps["model_input"]).resize((168, 168), Image.Resampling.NEAREST),
+             caption="3. Cropped and resized to 28 x 28", width=168)
 
 if image28 is not None:
     scores = model(preprocess_images(image28[np.newaxis], meta["model"]), training=False).numpy()[0]
