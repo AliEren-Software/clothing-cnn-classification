@@ -1,8 +1,10 @@
 """Streamlit demo: classify a clothing image with a selected checkpoint.
 
 Run from the repository root:
-    python -m scripts.download_models   # once: fetch the trained models from GitHub
     streamlit run demo/demo.py           # or: ... -- --registry <evaluation_registry.json>
+
+Put the model ZIP file into the folder "all models" first; on the first start the
+demo extracts the models from it (scripts/prepare_models.py).
 
 The registry is the same JSON used by scripts.evaluate_models. The default model
 is the main experiment with the highest *validation* Macro-F1; test results are
@@ -22,20 +24,27 @@ import pandas as pd
 import streamlit as st
 from PIL import Image, UnidentifiedImageError
 
+from scripts.prepare_models import MODELS_DIR, prepare as prepare_models
 from src.demo_input import demo_candidates, ranked_scores, prepare_upload
 from src.evaluate import load_checkpoint, load_split, resolve_registry
 from src.member2_data import CLASS_NAMES
 from src.preprocessing import preprocess_images
 
 parser = argparse.ArgumentParser()
-DEFAULT_REGISTRY = ROOT / "models/registry.json"  # written by scripts.download_models
-if not DEFAULT_REGISTRY.is_file():
-    DEFAULT_REGISTRY = ROOT / "configs/evaluation_registry.json"
-parser.add_argument("--registry", default=os.environ.get("CLOTHING_REGISTRY", str(DEFAULT_REGISTRY)))
+ALL_MODELS_REGISTRY = MODELS_DIR / "registry.json"  # written by scripts.prepare_models
+parser.add_argument("--registry", default=os.environ.get("CLOTHING_REGISTRY", str(ALL_MODELS_REGISTRY)))
 args, _ = parser.parse_known_args()
 
 st.set_page_config(page_title="Clothing CNN demo", page_icon="👕", layout="centered")
 st.title("Fashion-MNIST clothing classifier")
+
+if Path(args.registry) == ALL_MODELS_REGISTRY and not ALL_MODELS_REGISTRY.is_file():
+    if not any(MODELS_DIR.glob("*.zip")):
+        st.error('No models yet. Put the model ZIP file into the repository folder "all models" '
+                 "and reload this page.")
+        st.stop()
+    with st.spinner('Extracting the models from the ZIP file in "all models" (first start only) ...'):
+        prepare_models()
 
 
 @st.cache_resource
@@ -60,8 +69,8 @@ except Exception as exc:  # noqa: BLE001 - shown to the user
     st.stop()
 if not metas:
     st.error(f"The registry `{args.registry}` lists no main experiment (E01-E08). "
-             "Run `python -m scripts.download_models` first, or fill the registry "
-             "with metadata.json paths as described in the README.")
+             "Put the model ZIP file into the folder `all models`, delete "
+             "`all models/registry.json` and reload the page.")
     st.stop()
 
 labels = {e: f"{e} - {m['model']} (val Macro-F1 {m['best_val_macro_f1']:.4f})" for e, m in metas.items()}

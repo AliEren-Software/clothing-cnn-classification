@@ -211,15 +211,12 @@ For current handoff details and remaining tasks, consult the [team handoff](docs
 
 ## Trained Models and Demo
 
-The ten trained checkpoints (E01-E08, A03, A04) are published as assets of the GitHub release [`models-v1`](https://github.com/AliEren-Software/clothing-cnn-classification/releases/tag/models-v1), not committed to Git (E08 alone is 131 MB). Each model has two assets: `<ID>.keras` and `<ID>_metadata.json`.
+The trained checkpoints are not stored in Git (the model archive is about 400 MB, over GitHub's 100 MB file limit). To run the demo:
 
-```bash
-python -m scripts.download_models                  # all ten models (about 300 MB)
-python -m scripts.download_models --models E04     # only the final model
-streamlit run demo/demo.py
-```
+1. Put the team's model archive (`ClothingCNN-....zip`) into the folder [`all models/`](all%20models/README.md).
+2. Run `streamlit run demo/demo.py`.
 
-The script stores the files under `models/` (ignored by Git), verifies every checkpoint against the SHA-256 in its metadata and writes `models/registry.json`, which the demo uses by default. The demo opens with E04, the model with the highest validation Macro-F1.
+On its first start the demo extracts the models from the ZIP file (`scripts/prepare_models.py`), checks each checkpoint against the SHA-256 in its metadata and writes `all models/registry.json`. It opens with E04, the model with the highest validation Macro-F1. To extract without the demo: `python -m scripts.prepare_models`.
 
 ## Running the Project
 
