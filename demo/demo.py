@@ -12,9 +12,26 @@ never used to choose it. Every model receives the same preprocessing as in
 training and evaluation: preprocess_images(image, model_name).
 """
 import argparse
+import logging
 import os
 import sys
 from pathlib import Path
+
+# Configure TensorFlow before importing the project modules that load it.
+# Keep explicit user settings and TensorFlow error messages intact.
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+
+
+class _ResetDefaultGraphWarningFilter(logging.Filter):
+    """Hide a known Keras compatibility warning while preserving other warnings."""
+
+    def filter(self, record):
+        return "The name tf.reset_default_graph is deprecated" not in record.getMessage()
+
+
+tf_logger = logging.getLogger("tensorflow")
+if not any(getattr(item, "name", "") == "keras_reset_default_graph_warning" for item in tf_logger.filters):
+    tf_logger.addFilter(_ResetDefaultGraphWarningFilter("keras_reset_default_graph_warning"))
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))

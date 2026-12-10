@@ -215,6 +215,16 @@ Place `model_repository.zip` in `all models/`. On first start the demo extracts 
 
 Run the demo from the project root with `streamlit run demo/demo.py`.
 
+On Windows, open PowerShell in the project folder and run:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run demo/demo.py
+```
+
+Place `model_repository.zip` in `all models/` before starting. TensorFlow may print startup or deprecation messages; these are informational unless the demo also reports an error. To disable oneDNN optimizations for the current PowerShell session, set `$env:TF_ENABLE_ONEDNN_OPTS = "0"` before running the demo. This may affect performance and numerical rounding.
+
 ## Running the Project
 
 1. Follow the [local setup and test commands](docs/MEMBER2_GUIDE.md#run-locally). The full test suite downloads Fashion-MNIST on first use; development smoke tests use synthetic data.
