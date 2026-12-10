@@ -17,6 +17,7 @@ then extracted in the layout load_checkpoint expects:
 "all models/registry.json" maps each experiment ID to its metadata file; the
 demo uses it by default. If one ID has several valid runs, the latest is used.
 """
+import errno
 import hashlib
 import io
 import json
@@ -86,7 +87,21 @@ def _extract_repository(archive_path, models_dir, log):
                     with archive.open(entry) as source, target.open("xb") as sink:
                         shutil.copyfileobj(source, sink)
         prepare(staging, log=log)  # Verify checkpoints before publishing the extracted directory.
-        (staging / "model_repository").rename(models_dir / "model_repository")
+        source = staging / "model_repository"
+        destination = models_dir / "model_repository"
+        try:
+            source.rename(destination)
+        except OSError as exc:
+            if not isinstance(exc, PermissionError) and exc.errno != errno.EXDEV:
+                raise
+            # Windows file watchers can hold an extracted directory open.
+            # Create the destination exclusively so we never overwrite existing data.
+            destination.mkdir()
+            try:
+                shutil.copytree(source, destination, dirs_exist_ok=True)
+            except BaseException:
+                shutil.rmtree(destination, ignore_errors=True)
+                raise
 
 
 def prepare(models_dir=MODELS_DIR, log=print):

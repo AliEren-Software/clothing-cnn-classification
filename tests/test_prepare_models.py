@@ -80,3 +80,17 @@ def test_rejects_unsafe_paths_in_model_repository_zip(tmp_path):
         pm.prepare(tmp_path, log=lambda *_: None)
     assert not (tmp_path.parent / 'escape').exists()
     assert not (tmp_path / 'model_repository').exists()
+
+
+def test_repository_preparation_when_windows_blocks_directory_rename(tmp_path, monkeypatch):
+    from pathlib import Path
+    with zipfile.ZipFile(tmp_path / 'model_repository.zip', 'w') as archive:
+        add_run(archive, 'model_repository/mobilenet_v2/', 'E04', 'run1')
+
+    def deny_rename(self, target):
+        raise PermissionError(13, 'Access denied', str(self))
+
+    monkeypatch.setattr(Path, 'rename', deny_rename)
+    registry = json.loads(pm.prepare(tmp_path, log=lambda *_: None).read_text())
+    assert (tmp_path / registry['E04']).is_file()
+    assert (tmp_path / 'model_repository/mobilenet_v2/checkpoints/E04/run1.keras').read_bytes() == b'weights'
