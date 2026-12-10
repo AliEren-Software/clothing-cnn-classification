@@ -18,7 +18,7 @@ EfficientNet uses 96 × 96 RGB inputs in [0,255], built-in rescaling, global ave
 
 ## Run locally
 
-Use Python 3.11+ with TensorFlow 2.21–2.22 and its default Keras 3 backend. On Windows, use 64-bit Python. Run from the repository root.
+Use an installed Python version compatible with the TensorFlow versions in `requirements.txt` and the default Keras backend. On Windows, use 64-bit Python. Run from the repository root.
 
 ```powershell
 python -m venv .venv
