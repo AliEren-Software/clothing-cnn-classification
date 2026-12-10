@@ -211,12 +211,9 @@ For current handoff details and remaining tasks, consult the [team handoff](docs
 
 ## Trained Models and Demo
 
-The trained checkpoints are not stored in Git (the model archive is about 400 MB, over GitHub's 100 MB file limit). To run the demo:
+Place `model_repository.zip` in `all models/`. On first start the demo extracts its architecture-based model folders, verifies checkpoint checksums and creates `all models/registry.json`. To prepare the files manually, run `python -m scripts.prepare_models`. Model files are not tracked in Git.
 
-1. Put the team's model archive (`ClothingCNN-....zip`) into the folder [`all models/`](all%20models/README.md).
-2. Run `streamlit run demo/demo.py`.
-
-On its first start the demo extracts the models from the ZIP file (`scripts/prepare_models.py`), checks each checkpoint against the SHA-256 in its metadata and writes `all models/registry.json`. It opens with E04, the model with the highest validation Macro-F1. To extract without the demo: `python -m scripts.prepare_models`.
+Run the demo from the project root with `streamlit run demo/demo.py`.
 
 ## Running the Project
 

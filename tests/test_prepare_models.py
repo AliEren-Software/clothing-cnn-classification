@@ -41,3 +41,42 @@ def test_missing_zip_is_reported(tmp_path):
         assert "all models" in str(exc) or ".zip" in str(exc)
     else:
         raise AssertionError("expected FileNotFoundError")
+
+
+def test_prepare_uses_model_repository_without_zip(tmp_path):
+    root = tmp_path / 'model_repository' / 'mobilenet_v2'
+    root.mkdir(parents=True)
+    payload = b'weights'
+    metadata = {'experiment_id': 'E04', 'run_id': 'run1', 'status': 'completed',
+                'mode': 'official', 'checkpoint': 'checkpoints/E04/run1.keras',
+                'checkpoint_sha256': hashlib.sha256(payload).hexdigest()}
+    checkpoint = root / metadata['checkpoint']
+    checkpoint.parent.mkdir(parents=True)
+    checkpoint.write_bytes(payload)
+    record = root / 'runs/E04/run1/metadata.json'
+    record.parent.mkdir(parents=True)
+    record.write_text(json.dumps(metadata))
+    registry = json.loads(pm.prepare(tmp_path, log=lambda *_: None).read_text())
+    assert registry['E04'] == 'model_repository/mobilenet_v2/runs/E04/run1/metadata.json'
+    assert registry['E01'] is None
+
+
+def test_extracts_model_repository_zip_with_architecture_layout(tmp_path):
+    with zipfile.ZipFile(tmp_path / 'model_repository.zip', 'w') as archive:
+        add_run(archive, 'model_repository/mobilenet_v2/', 'E04', 'run1')
+        archive.writestr('model_repository/reports/results.txt', 'report')
+        archive.writestr('__MACOSX/._model_repository', 'mac metadata')
+    registry = json.loads(pm.prepare(tmp_path, log=lambda *_: None).read_text())
+    assert registry['E04'] == 'model_repository/mobilenet_v2/runs/E04/run1/metadata.json'
+    assert (tmp_path / 'model_repository/reports/results.txt').read_text() == 'report'
+    assert not (tmp_path / '__MACOSX').exists()
+
+
+def test_rejects_unsafe_paths_in_model_repository_zip(tmp_path):
+    import pytest
+    with zipfile.ZipFile(tmp_path / 'model_repository.zip', 'w') as archive:
+        archive.writestr('model_repository/../../escape', 'bad')
+    with pytest.raises(ValueError):
+        pm.prepare(tmp_path, log=lambda *_: None)
+    assert not (tmp_path.parent / 'escape').exists()
+    assert not (tmp_path / 'model_repository').exists()

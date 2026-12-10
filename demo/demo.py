@@ -3,8 +3,8 @@
 Run from the repository root:
     streamlit run demo/demo.py           # or: ... -- --registry <evaluation_registry.json>
 
-Put the model ZIP file into the folder "all models" first; on the first start the
-demo extracts the models from it (scripts/prepare_models.py).
+Place the model repository or a model ZIP in "all models". The demo prepares
+the registry automatically on first start (scripts/prepare_models.py).
 
 The registry is the same JSON used by scripts.evaluate_models. The default model
 is the main experiment with the highest *validation* Macro-F1; test results are
@@ -38,13 +38,27 @@ args, _ = parser.parse_known_args()
 st.set_page_config(page_title="Clothing CNN demo", page_icon="👕", layout="centered")
 st.title("Fashion-MNIST clothing classifier")
 
-if Path(args.registry) == ALL_MODELS_REGISTRY and not ALL_MODELS_REGISTRY.is_file():
-    if not any(MODELS_DIR.glob("*.zip")):
+def registry_ready():
+    if not ALL_MODELS_REGISTRY.is_file():
+        return False
+    try:
+        paths = resolve_registry(ALL_MODELS_REGISTRY)
+        return bool(paths) and all(path.is_file() for path in paths.values())
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+if Path(args.registry) == ALL_MODELS_REGISTRY and not registry_ready():
+    if not (MODELS_DIR / "model_repository").is_dir() and not any(MODELS_DIR.glob("*.zip")):
         st.error('No models yet. Put the model ZIP file into the repository folder "all models" '
                  "and reload this page.")
         st.stop()
-    with st.spinner('Extracting the models from the ZIP file in "all models" (first start only) ...'):
-        prepare_models()
+    try:
+        with st.spinner('Preparing model registry (first start only) ...'):
+            prepare_models()
+    except Exception as exc:  # noqa: BLE001 - shown to the user
+        st.error(f'Could not prepare model files: {exc}')
+        st.stop()
 
 
 @st.cache_resource

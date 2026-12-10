@@ -1,4 +1,4 @@
-"""Extract the trained models from the ZIP file(s) dropped into the "all models" folder.
+"""Register local trained models or extract them from ZIP files in "all models".
 
     python -m scripts.prepare_models
 
@@ -22,6 +22,8 @@ import io
 import json
 import shutil
 import sys
+import stat
+import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
 
@@ -58,9 +60,67 @@ def _checkpoint_member(archive, meta_name, meta):
     return member if member in archive.NameToInfo else None
 
 
+def _extract_repository(archive_path, models_dir, log):
+    """Extract and validate the named repository archive without overwriting existing files."""
+    log(f"Extracting {archive_path.name} ...")
+    with tempfile.TemporaryDirectory(prefix=".model-repository-", dir=models_dir) as temp:
+        staging = Path(temp)
+        with zipfile.ZipFile(archive_path) as archive:
+            for entry in archive.infolist():
+                path = PurePosixPath(entry.filename)
+                if path.is_absolute() or ".." in path.parts or "\\" in entry.filename:
+                    raise ValueError(f"Unsafe archive path: {entry.filename}")
+                if not path.parts or path.parts[0] == "__MACOSX":
+                    continue
+                if path.parts[0] != "model_repository":
+                    raise ValueError(f"Unexpected archive path: {entry.filename}")
+                if stat.S_ISLNK(entry.external_attr >> 16):
+                    raise ValueError(f"Archive symlink is not allowed: {entry.filename}")
+                if any(part == ".DS_Store" or part.startswith("._") for part in path.parts):
+                    continue
+                target = staging.joinpath(*path.parts)
+                if entry.is_dir():
+                    target.mkdir(parents=True, exist_ok=True)
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(entry) as source, target.open("xb") as sink:
+                        shutil.copyfileobj(source, sink)
+        prepare(staging, log=log)  # Verify checkpoints before publishing the extracted directory.
+        (staging / "model_repository").rename(models_dir / "model_repository")
+
+
 def prepare(models_dir=MODELS_DIR, log=print):
-    """Extract every valid model found in models_dir/*.zip; return the registry path."""
+    """Register verified models from the repository, or extract them from ZIP files."""
     models_dir = Path(models_dir)
+    repository = models_dir / "model_repository"
+    repository_zip = models_dir / "model_repository.zip"
+    if not repository.exists() and repository_zip.is_file():
+        _extract_repository(repository_zip, models_dir, log)
+    if repository.is_dir():
+        registry = {e: None for e in IDS}
+        for path in sorted(repository.glob("*/runs/*/*/metadata.json")):
+            meta = json.loads(path.read_text(encoding="utf-8"))
+            experiment = meta.get("experiment_id")
+            model_root = path.parents[3]
+            checkpoint = (model_root / meta.get("checkpoint", "")).resolve()
+            if (experiment not in registry or meta.get("status") != "completed"
+                    or meta.get("mode") != "official" or not checkpoint.is_relative_to(model_root.resolve())
+                    or not checkpoint.is_file()):
+                continue
+            digest = hashlib.sha256()
+            with checkpoint.open("rb") as source:
+                for block in iter(lambda: source.read(1 << 20), b""):
+                    digest.update(block)
+            if digest.hexdigest() != meta.get("checkpoint_sha256"):
+                log(f"{experiment}: checksum mismatch, skipped")
+                continue
+            registry[experiment] = str(path.relative_to(models_dir))
+        if not any(registry.values()):
+            raise ValueError(f"No valid models found in {repository}")
+        registry_path = models_dir / "registry.json"
+        registry_path.write_text(json.dumps(registry, indent=2) + "\n", encoding="utf-8")
+        log(f"Registry written to {registry_path}")
+        return registry_path
     zips = sorted(models_dir.glob("*.zip"))
     if not zips:
         raise FileNotFoundError(f'No .zip file in "{models_dir}". Put the model archive there first.')
