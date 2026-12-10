@@ -211,20 +211,45 @@ For current handoff details and remaining tasks, consult the [team handoff](docs
 
 ## Trained Models and Demo
 
-Place `model_repository.zip` in `all models/`. On first start the demo extracts its architecture-based model folders, verifies checkpoint checksums and creates `all models/registry.json`. To prepare the files manually, run `python -m scripts.prepare_models`. Model files are not tracked in Git.
+Place the team's `model_repository.zip` in `all models/` and keep it zipped. Run the commands below from the repository root, where `requirements.txt` is located. The first page load extracts the models, verifies their checkpoint checksums and creates `all models/registry.json`. [Model archive layout](all%20models/README.md)
 
-Run the demo from the project root with `streamlit run demo/demo.py`.
+### Windows (PowerShell)
 
-On 64-bit Windows, install 64-bit Python 3.11, open PowerShell in the project folder, and run:
+Install 64-bit Python and add it to `PATH`. Check the installed version with `python --version`.
 
 ```powershell
-py -3.11-64 -m venv .venv311
-.\.venv311\Scripts\python.exe -m pip install --upgrade pip
-.\.venv311\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv311\Scripts\python.exe -m streamlit run demo/demo.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run demo/demo.py --server.address 127.0.0.1 --server.port 8501
 ```
 
-Place `model_repository.zip` in `all models/` before starting. TensorFlow may print startup or deprecation messages; these are informational unless the demo also reports an error. To disable oneDNN optimizations for the current PowerShell session, set `$env:TF_ENABLE_ONEDNN_OPTS = "0"` before running the demo. This may affect performance and numerical rounding.
+### macOS (Terminal)
+
+On Apple Silicon, use a native `arm64` Python installation. Check the interpreter with `python3 -c 'import platform; print(platform.machine())'`. [TensorFlow package files](https://pypi.org/project/tensorflow/2.21.0/#files)
+
+```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install --upgrade pip
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m streamlit run demo/demo.py --server.address 127.0.0.1 --server.port 8501
+```
+
+On an Intel Mac, run the demo in a Linux container. The TensorFlow versions in `requirements.txt` provide Linux x86-64 wheels. Start Docker Desktop, then run this from the repository root. [TensorFlow installation guide](https://www.tensorflow.org/install/pip) · [Docker run reference](https://docs.docker.com/engine/containers/run/)
+
+```bash
+docker run --rm --init --platform linux/amd64 -p 127.0.0.1:8501:8501 \
+  -v "$PWD:/project" -w /project python:3 \
+  sh -c 'python -m pip install -r requirements.txt && exec python -m streamlit run demo/demo.py --server.address 0.0.0.0 --server.port 8501 --server.headless true'
+```
+
+### Open and stop the demo
+
+The installed Python version must be compatible with the TensorFlow versions in `requirements.txt`. If installation fails, check the supported Python versions for your platform in the [TensorFlow installation guide](https://www.tensorflow.org/install/pip).
+
+Open the [local demo](http://127.0.0.1:8501) and choose **Upload an image** or **Random Fashion-MNIST test image**. Press **Ctrl+C** in the terminal to stop the server. For an existing Windows or Apple Silicon environment, run the last line of its code block to start the demo again.
+
+If port 8501 is busy, change `--server.port 8501` to `--server.port 8502` and open [port 8502](http://127.0.0.1:8502). With Docker, change the published port to `-p 127.0.0.1:8502:8501`.
 
 ## Running the Project
 
