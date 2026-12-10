@@ -75,7 +75,7 @@ invert = st.sidebar.selectbox("Invert colours", ("auto", "yes", "no"), index=0,
                               help="Fashion-MNIST shows light garments on a black background.")
 image28, truth, inverted, steps = None, None, False, None
 if source == "Upload an image":
-    upload = st.file_uploader("Clothing photo (PNG or JPG)", type=["png", "jpg", "jpeg", "webp", "bmp"])
+    upload = st.file_uploader("Clothing photo (PNG, JPG, JFIF, WEBP or BMP)", type=["png", "jpg", "jpeg", "jfif", "jpe", "webp", "bmp"])
     if upload is not None:
         try:
             steps = prepare_upload(Image.open(upload), {"auto": "auto", "yes": True, "no": False}[invert])
