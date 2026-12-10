@@ -1,6 +1,6 @@
 # Trained models
 
-The academic submission includes `model_repository.zip`. Git excludes model weights. Keep the ZIP in this folder and run `python -m scripts.prepare_models` from the project root. The demo also prepares models on first launch.
+The academic submission includes `model_repository.zip`. If you cloned the repository, download the archive from Release v1.0.0. Keep the ZIP in this folder and run `python -m scripts.prepare_models` from the project root. The demo also prepares models on first launch. [Download `model_repository.zip`](https://github.com/AliEren-Software/clothing-cnn-classification/releases/download/v1.0.0/model_repository.zip)
 
 | Architecture folder | Experiments |
 |---|---|
