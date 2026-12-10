@@ -51,7 +51,7 @@ For a guided review, open the [notebook index](notebooks/README.md). The [Colab 
 
 ## Run the demo
 
-Run the commands from the folder containing `requirements.txt`. Keep `model_repository.zip` compressed in `all models/`. If you cloned the repository, obtain the checkpoint archive separately. On first launch, the app prepares the checkpoints and creates the model registry as needed. The first use of a Fashion-MNIST example may download the dataset. See [trained models](all%20models/README.md) for the archive layout.
+Run the commands from the folder containing `requirements.txt`. If you cloned the repository, download the checkpoint archive and place it in `all models/` without extracting it. On first launch, the app prepares the checkpoints and creates the model registry as needed. The first use of a Fashion-MNIST example may download the dataset. [Download `model_repository.zip` from Release v1.0.0](https://github.com/AliEren-Software/clothing-cnn-classification/releases/download/v1.0.0/model_repository.zip) · [Model archive layout](all%20models/README.md)
 
 ### Windows (PowerShell)
 
