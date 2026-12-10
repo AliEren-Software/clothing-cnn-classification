@@ -1,7 +1,8 @@
 """Streamlit demo: classify a clothing image with a selected checkpoint.
 
 Run from the repository root:
-    streamlit run demo/demo.py -- --registry <evaluation_registry.json>
+    python -m scripts.download_models   # once: fetch the trained models from GitHub
+    streamlit run demo/demo.py           # or: ... -- --registry <evaluation_registry.json>
 
 The registry is the same JSON used by scripts.evaluate_models. The default model
 is the main experiment with the highest *validation* Macro-F1; test results are
@@ -27,8 +28,10 @@ from src.member2_data import CLASS_NAMES
 from src.preprocessing import preprocess_images
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--registry", default=os.environ.get("CLOTHING_REGISTRY",
-                                                         str(ROOT / "configs/evaluation_registry.json")))
+DEFAULT_REGISTRY = ROOT / "models/registry.json"  # written by scripts.download_models
+if not DEFAULT_REGISTRY.is_file():
+    DEFAULT_REGISTRY = ROOT / "configs/evaluation_registry.json"
+parser.add_argument("--registry", default=os.environ.get("CLOTHING_REGISTRY", str(DEFAULT_REGISTRY)))
 args, _ = parser.parse_known_args()
 
 st.set_page_config(page_title="Clothing CNN demo", page_icon="👕", layout="centered")
@@ -57,7 +60,8 @@ except Exception as exc:  # noqa: BLE001 - shown to the user
     st.stop()
 if not metas:
     st.error(f"The registry `{args.registry}` lists no main experiment (E01-E08). "
-             "Fill it with metadata.json paths as described in the README.")
+             "Run `python -m scripts.download_models` first, or fill the registry "
+             "with metadata.json paths as described in the README.")
     st.stop()
 
 labels = {e: f"{e} - {m['model']} (val Macro-F1 {m['best_val_macro_f1']:.4f})" for e, m in metas.items()}
