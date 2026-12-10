@@ -54,3 +54,6 @@ runs/**/logs/
 development/
 *.partial.keras
 benchmark_registry.local.json
+
+# Trained models downloaded from the GitHub release
+models/

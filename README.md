@@ -209,6 +209,18 @@ The E01-versus-E02 inference-latency comparison should use the same machine, ben
 
 For current handoff details and remaining tasks, consult the [team handoff](docs/TEAM_HANDOFF.md), [project progress](docs/PROJECT_PROGRESS.md), [contribution log](CONTRIBUTIONS.md), and [report inventory](reports/README.md).
 
+## Trained Models and Demo
+
+The ten trained checkpoints (E01-E08, A03, A04) are published as assets of the GitHub release [`models-v1`](https://github.com/AliEren-Software/clothing-cnn-classification/releases/tag/models-v1), not committed to Git (E08 alone is 131 MB). Each model has two assets: `<ID>.keras` and `<ID>_metadata.json`.
+
+```bash
+python -m scripts.download_models                  # all ten models (about 300 MB)
+python -m scripts.download_models --models E04     # only the final model
+streamlit run demo/demo.py
+```
+
+The script stores the files under `models/` (ignored by Git), verifies every checkpoint against the SHA-256 in its metadata and writes `models/registry.json`, which the demo uses by default. The demo opens with E04, the model with the highest validation Macro-F1.
+
 ## Running the Project
 
 1. Follow the [local setup and test commands](docs/MEMBER2_GUIDE.md#run-locally). The full test suite downloads Fashion-MNIST on first use; development smoke tests use synthetic data.
