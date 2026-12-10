@@ -12,7 +12,7 @@ so the garment fills the frame. An uploaded photo goes through the same steps:
 import numpy as np
 from PIL import Image, ImageOps
 
-from .member2_data import CLASS_NAMES
+from .shared_data import CLASS_NAMES
 from .utils import read_json
 
 MAX_SIDE = 512  # large photos are shrunk first; 28 x 28 needs no more detail

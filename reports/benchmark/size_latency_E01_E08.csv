@@ -1,0 +1,9 @@
+Experiment,Model,Size (MB),Median latency (ms)
+E01,standard_cnn,0.327259,0.988954
+E02,separable_cnn,0.133946,1.068291
+E03,mobilenet_v2,9.774480,4.971032
+E04,mobilenet_v2,16.803738,5.077720
+E05,efficientnet_b0,17.198349,7.880648
+E06,efficientnet_b0,26.168030,7.854995
+E07,resnet50,95.264190,11.435703
+E08,resnet50,130.937889,8.381725

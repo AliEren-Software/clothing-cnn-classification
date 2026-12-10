@@ -58,3 +58,6 @@ benchmark_registry.local.json
 # Model archives dropped into "all models" and the files extracted from them
 all models/*
 !all models/README.md
+
+# Original delivery archives stay local
+/members final files/

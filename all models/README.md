@@ -1,13 +1,13 @@
-# Model repository
+# Trained models
 
-`model_repository/` groups trained checkpoints and training records by architecture:
+The academic submission includes `model_repository.zip`. Git excludes model weights. Keep the ZIP in this folder and run `python -m scripts.prepare_models` from the project root. The demo also prepares models on first launch.
 
-- `standard_cnn/`: E01
-- `separable_cnn/`: E02, A03 and A04
-- `mobilenet_v2/`: E03 and E04
-- `efficientnet_b0/`: E05 and E06
-- `resnet50/`: E07 and E08
+| Architecture folder | Experiments |
+|---|---|
+| `standard_cnn` | E01 from scratch |
+| `separable_cnn` | E02 baseline, A03 third block, A04 zero dropout |
+| `mobilenet_v2` | E03 frozen, E04 fine-tuned |
+| `efficientnet_b0` | E05 frozen, E06 fine-tuned |
+| `resnet50` | E07 frozen, E08 fine-tuned |
 
-Each architecture contains `checkpoints/` and `runs/` directories. `reports/` contains evaluation and robustness results; `supporting/` contains original archives and patches. The original delivery archives retain their original internal structure.
-
-Place `model_repository.zip` in this folder. On first start the demo extracts it into `model_repository/`, verifies checkpoint SHA-256 checksums and creates `registry.json`. You can also run `python -m scripts.prepare_models`. Existing extracted folders are reused; to switch archives, move the existing folder and registry aside first. Model files are not tracked in Git.
+Each architecture contains `checkpoints/<ID>/<run-id>.keras` and `runs/<ID>/<run-id>/metadata.json`. Preparation verifies the SHA-256 digest of each checkpoint and creates `registry.json`. Existing extracted models are reused. Move an older extracted folder and its registry aside before changing archives. See the [experiment index](../reports/README.md) for training histories and results.

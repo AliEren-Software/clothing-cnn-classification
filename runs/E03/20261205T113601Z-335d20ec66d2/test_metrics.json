@@ -1,0 +1,8 @@
+{
+  "experiment": "E03",
+  "model": "mobilenet_v2",
+  "method": "frozen",
+  "test_samples": 10000,
+  "test_accuracy": 0.8753,
+  "test_macro_f1": 0.8763635308458362
+}

@@ -1,4 +1,4 @@
-"""Common evaluation of approved checkpoints (Member 3).
+"""Common evaluation of approved checkpoints (Eda Özbey).
 
 Every model is evaluated with the same rule: raw Fashion-MNIST images in the
 approved order are passed batch by batch through `preprocess_images(images,
@@ -27,7 +27,7 @@ from sklearn.metrics import (accuracy_score, classification_report, confusion_ma
 
 from . import callbacks  # noqa: F401  registers MacroF1 for checkpoints saved with it
 from . import data_loader
-from .member2_data import CLASS_NAMES, DEFAULT_MANIFEST, MEMBER1_MANIFEST_SHA, read_split, validate_distribution
+from .shared_data import CLASS_NAMES, DEFAULT_MANIFEST, SPLIT_MANIFEST_SHA, read_split, validate_distribution
 from .preprocessing import preprocess_images
 from .utils import digest, environment, read_json, write_json
 
@@ -64,7 +64,7 @@ def resolve_registry(registry):
     return {e: (registry.parent / entries[e]).resolve() for e in IDS if entries.get(e)}
 
 
-def load_checkpoint(meta_path, expected_split=MEMBER1_MANIFEST_SHA):
+def load_checkpoint(meta_path, expected_split=SPLIT_MANIFEST_SHA):
     """Validate a completed official run and load its checkpoint without compiling."""
     meta_path = Path(meta_path)
     meta = read_json(meta_path)

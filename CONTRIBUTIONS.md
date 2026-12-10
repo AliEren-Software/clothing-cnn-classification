@@ -1,31 +1,19 @@
+# Individual contributions
 
-# Team Contributions
+## Ömer Burak Çakar
 
-| Member | Integrated Contribution | Remaining Responsibilities |
-|---|---|---|
-| 1 | Implemented the Fashion-MNIST data pipeline, preprocessing, Standard CNN (E01), MobileNetV2 Frozen (E03), and MobileNetV2 Fine-tuning (E04). Completed training, held-out test evaluation, and checkpoint delivery. PR #1 and PR #4. | Support the common benchmark, final report, and presentation. |
-| 2 | Implemented Separable CNN (E02), EfficientNetB0 Frozen/Fine-tuning (E05/E06), shared training infrastructure, ablation experiments (A03/A04), benchmarking, and Colab workflows. Completed five official training runs. | Finalize common benchmark and cross-model comparisons. |
-| 3 | Responsible for ResNet50 (E07/E08), shared evaluation, robustness analysis, error analysis, and Streamlit demo. | Complete and integrate assigned deliverables; verify status with Member 3. |
+Prepared Fashion-MNIST, produced the stratified split, checked data leakage and implemented the preprocessing and augmentation pipeline. Trained the Standard CNN (E01) and frozen and fine-tuned MobileNetV2 (E03 and E04). Supplied independent test reports for these three models.
 
-## Member 1 — Completed Experiments
+[Notebook](notebooks/Omer_Burak_Cakar/01_Standard_CNN_and_MobileNetV2.ipynb) · [Data loader](src/data_loader.py) · [Preprocessing](src/preprocessing.py) · [Standard CNN](src/standard_cnn.py) · [MobileNetV2](src/mobilenet_v2.py)
 
-| Experiment | Test Accuracy | Test Macro-F1 |
-|---|---:|---:|
-| E01 — Standard CNN | 81.02% | 0.8036 |
-| E03 — MobileNetV2 Frozen | 87.53% | 0.8764 |
-| E04 — MobileNetV2 Fine-tuning | 90.33% | 0.9030 |
+## Ali Eren Uysal
 
-Member 1 completed all three official training runs using the approved Fashion-MNIST split and seed 42. The best checkpoints were selected using validation Macro-F1.
+Organized the repository and Colab workflow, implemented the shared data adapter and training pipeline, and trained the Separable CNN (E02) and EfficientNetB0 (E05 and E06). Tested depth (A03) and dropout (A04) separately. Measured the size and inference latency of all eight main models on one Tesla T4.
 
-Model checkpoints, metadata, training histories, classification reports, confusion matrices, and final result archives were shared with the team.
+[Notebooks](notebooks/Ali_Eren_Uysal) · [Data adapter](src/shared_data.py) · [Training](src/training.py) · [Separable CNN](src/separable_cnn.py) · [EfficientNetB0](src/efficientnet_b0.py) · [Benchmark](src/benchmark.py)
 
-Implementation references:
-- Data pipeline: `49c493e` (PR #1)
-- CNN and MobileNetV2 integration: `bcb2468` (PR #4)
-- Metadata corrections: `e93b569` (PR #4)
+## Eda Özbey
 
-All 30 repository tests passed after integration.
+Implemented and trained frozen and fine-tuned ResNet50 (E07 and E08). Evaluated the ten selected checkpoints, analyzed classification errors and robustness, built the Streamlit app and assembled the final report.
 
-All members contribute to the final report and presentation.
-
-See [project progress](docs/PROJECT_PROGRESS.md) and [team handoff](docs/TEAM_HANDOFF.md).
+[Notebooks](notebooks/Eda_Ozbey) · [ResNet50](src/resnet50.py) · [Evaluation](src/evaluate.py) · [Robustness](src/robustness.py) · [Demo](demo/demo.py) · [Analysis](reports/Eda_Ozbey_Error_Analysis_and_Robustness.pdf)

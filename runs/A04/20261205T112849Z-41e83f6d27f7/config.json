@@ -40,8 +40,8 @@
   "dropout": 0.0,
   "weights": null,
   "mode": "official",
-  "manifest": "/content/clothing-cnn-classification/splits/split_manifest.json",
+  "manifest": "splits/split_manifest.json",
   "parent_metadata": null,
   "allow_cpu": false,
-  "persist": "/content/drive/MyDrive/ClothingCNN/member2"
+  "persist": "/content/drive/MyDrive/ClothingCNN/Ali_Eren_Uysal"
 }

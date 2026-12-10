@@ -5,7 +5,7 @@ Run from the repository root with python -m scripts.robustness_models.
 import argparse
 
 from src.evaluate import DEFAULT_BATCH, SPLITS
-from src.member2_data import DEFAULT_MANIFEST
+from src.shared_data import DEFAULT_MANIFEST
 from src.robustness import robustness_registry
 
 

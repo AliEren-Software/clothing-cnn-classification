@@ -1,7 +1,7 @@
 {
   "experiment_id": "E06",
   "run_id": "20261205T103253Z-0ad76008ed96",
-  "member": 2,
+  "author": "Ali Eren Uysal",
   "status": "completed",
   "mode": "official",
   "started_utc": "2026-12-05T10:32:53.138210+00:00",
@@ -778,7 +778,7 @@
   "tensor_float_32_execution": false,
   "determinism": "TensorFlow op determinism enabled",
   "split": {
-    "manifest": "/content/clothing-cnn-classification/splits/split_manifest.json",
+    "manifest": "splits/split_manifest.json",
     "sha256": "468809d7f09239a6814480c3a6691ced0dc8bdfe14552b4e0917464cb9490c53",
     "pipeline_version": "49c493e",
     "indices_sha256": {

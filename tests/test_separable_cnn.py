@@ -29,7 +29,7 @@ def test_separable_model(filters, dropout, tmp_path):
 
 
 def test_matched_standard_reference_count():
-    # Substitute only convolutions in a test fixture until Member 1 supplies E01.
+    # Substitute only convolutions in a test fixture for a controlled comparison.
     def substitute(layer):
         if isinstance(layer, tf.keras.layers.SeparableConv2D):
             return tf.keras.layers.Conv2D(layer.filters, 3, padding="same", activation="relu")

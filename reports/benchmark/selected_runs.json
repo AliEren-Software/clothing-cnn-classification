@@ -1,0 +1,45 @@
+{
+  "archive": "ClothingCNN-20261209T213211Z-1-001.zip",
+  "runs": {
+    "E01": {
+      "run_id": "20261205T102821Z-2f22ff19baad",
+      "source": "runs/E01/20261205T102821Z-2f22ff19baad/metadata.json",
+      "checkpoint_sha256": "fc8bdae7114ff0386df4fa5721aeb40852c9dad4632e8e4ef85862802d6c205d"
+    },
+    "E02": {
+      "run_id": "20261205T100426Z-51b9e698061b",
+      "source": "runs/E02/20261205T100426Z-51b9e698061b/metadata.json",
+      "checkpoint_sha256": "d39eba06997f7b92078ea712daef34dbe6ed9393ac839bfaed795f0de42102dd"
+    },
+    "E03": {
+      "run_id": "20261205T113601Z-335d20ec66d2",
+      "source": "runs/E03/20261205T113601Z-335d20ec66d2/metadata.json",
+      "checkpoint_sha256": "a19bb645e3a72613ef898a60a0192d425f05fc694429fc82aaf3294f4509b98b"
+    },
+    "E04": {
+      "run_id": "20261205T115055Z-a2a5920c2619",
+      "source": "runs/E04/20261205T115055Z-a2a5920c2619/metadata.json",
+      "checkpoint_sha256": "4db9adff2f508825646d4f0f103cd112ebc7efe41986630cb2e8682018f7e195"
+    },
+    "E05": {
+      "run_id": "20261205T101326Z-9eeb7337bb50",
+      "source": "runs/E05/20261205T101326Z-9eeb7337bb50/metadata.json",
+      "checkpoint_sha256": "7b46a1d43b03abcb8572d715685174de6ac92238858e46e0323318c4fdaae99d"
+    },
+    "E06": {
+      "run_id": "20261205T103253Z-0ad76008ed96",
+      "source": "runs/E06/20261205T103253Z-0ad76008ed96/metadata.json",
+      "checkpoint_sha256": "1f73cbf0d0c2ce77a0a9f0db0e2a45ece953f15d332ee0f3939fc086201dad1d"
+    },
+    "E07": {
+      "run_id": "20261209T182210Z-67a91b56526f",
+      "source": "runs/E07/20261209T182210Z-67a91b56526f/metadata.json",
+      "checkpoint_sha256": "5af2220af06a6d984b4d82e7f90afb8b771f18f55e7403ce5b959c5866031139"
+    },
+    "E08": {
+      "run_id": "20261209T184248Z-87e5a81b335a",
+      "source": "runs/E08/20261209T184248Z-87e5a81b335a/metadata.json",
+      "checkpoint_sha256": "60a4418ceed982953a69aabad0161a2175efd9aaf49d84b22ea3fe7c90851e53"
+    }
+  }
+}
